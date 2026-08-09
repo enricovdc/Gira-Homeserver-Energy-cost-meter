@@ -1,0 +1,40 @@
+5000|"Custom modules\Energy\Energy and cost meter\Energy and cost meter"|1|4|"Power - instantaneous power in W"|"Price - all in price of this block"|"FlatPrice - AvgPrice as the reference"|"Reset - any change clears the totals"|9|"EnergyKwh - energy since reset"|"CostEur - cost since reset"|"WeightedPrice - what this load actually paid per kWh"|"FlatAvgPrice - reference at a flat profile"|"Ratio - weighted divided by flat, below 1 is better"|"SavingEur - versus a flat profile"|"Days - measurement period"|"Heartbeat - drives the watchdog"|"Status - readable state"|"1.0"|0|0
+5001|4|9|1|5|1|0|"HSL3.main.vandecraats_energy"
+5002|1|0|0
+5002|2|0|0
+5002|3|0|0
+5002|4|0|0
+5003|1|0|1
+5003|2|0|1
+5003|3|0|1
+5003|4|0|1
+5003|5|0|1
+5004|1|0|0|1|0
+5004|2|0|0|1|0
+5004|3|0|0|1|0
+5004|4|0|0|1|0
+5004|5|0|0|1|0
+5004|6|0|0|1|0
+5004|7|0|0|1|0
+5004|8|0|0|1|0
+5004|9|""|0|1|1
+5012|0|""|"HSL3.set_input_name(1, 'Power')"|""|0|0|0|0
+5012|0|""|"HSL3.set_input_name(2, 'Price')"|""|0|0|0|0
+5012|0|""|"HSL3.set_input_name(3, 'FlatPrice')"|""|0|0|0|0
+5012|0|""|"HSL3.set_input_name(4, 'Reset')"|""|0|0|0|0
+5012|0|""|"HSL3.set_store_name(1, 'EnergyKwh')"|""|0|0|0|0
+5012|0|""|"HSL3.set_store_name(2, 'CostEur')"|""|0|0|0|0
+5012|0|""|"HSL3.set_store_name(3, 'FlatSum')"|""|0|0|0|0
+5012|0|""|"HSL3.set_store_name(4, 'FlatCount')"|""|0|0|0|0
+5012|0|""|"HSL3.set_store_name(5, 'Since')"|""|0|0|0|0
+5012|0|""|"HSL3.set_timer_name(1, 'Tick')"|""|0|0|0|0
+5012|0|""|"HSL3.set_output_name(1, 'EnergyKwh')"|""|0|0|0|0
+5012|0|""|"HSL3.set_output_name(2, 'CostEur')"|""|0|0|0|0
+5012|0|""|"HSL3.set_output_name(3, 'WeightedPrice')"|""|0|0|0|0
+5012|0|""|"HSL3.set_output_name(4, 'FlatAvgPrice')"|""|0|0|0|0
+5012|0|""|"HSL3.set_output_name(5, 'Ratio')"|""|0|0|0|0
+5012|0|""|"HSL3.set_output_name(6, 'SavingEur')"|""|0|0|0|0
+5012|0|""|"HSL3.set_output_name(7, 'Days')"|""|0|0|0|0
+5012|0|""|"HSL3.set_output_name(8, 'Heartbeat')"|""|0|0|0|0
+5012|0|""|"HSL3.set_output_name(9, 'Status')"|""|0|0|0|0
+5012|0|""|"HSL3.load('hsl3_20503_cost_meter', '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')"|""|0|0|0|0

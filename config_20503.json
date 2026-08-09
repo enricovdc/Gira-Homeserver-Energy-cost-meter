@@ -1,0 +1,110 @@
+{
+  "module": {
+    "id": "20503",
+    "context": "vandecraats.energy",
+    "category": "Custom modules\\Energy\\Energy and cost meter",
+    "name": "Energy and cost meter",
+    "version": "1.0",
+    "hsl_filename": "20503_cost_meter.hsl",
+
+    "inputs": [
+      {
+        "type": "number",
+        "identifier": "Power",
+        "init_value": 0,
+        "label": "Power - instantaneous power in W"
+      },
+      {
+        "type": "number",
+        "identifier": "Price",
+        "init_value": 0,
+        "label": "Price - all in price of this block"
+      },
+      {
+        "type": "number",
+        "identifier": "FlatPrice",
+        "init_value": 0,
+        "label": "FlatPrice - AvgPrice as the reference"
+      },
+      {
+        "type": "number",
+        "identifier": "Reset",
+        "init_value": 0,
+        "label": "Reset - any change clears the totals"
+      }
+    ],
+
+    "outputs": [
+      {
+        "type": "number",
+        "identifier": "EnergyKwh",
+        "init_value": 0,
+        "label": "EnergyKwh - energy since reset"
+      },
+      {
+        "type": "number",
+        "identifier": "CostEur",
+        "init_value": 0,
+        "label": "CostEur - cost since reset"
+      },
+      {
+        "type": "number",
+        "identifier": "WeightedPrice",
+        "init_value": 0,
+        "label": "WeightedPrice - what this load actually paid per kWh"
+      },
+      {
+        "type": "number",
+        "identifier": "FlatAvgPrice",
+        "init_value": 0,
+        "label": "FlatAvgPrice - reference at a flat profile"
+      },
+      {
+        "type": "number",
+        "identifier": "Ratio",
+        "init_value": 0,
+        "label": "Ratio - weighted divided by flat, below 1 is better"
+      },
+      {
+        "type": "number",
+        "identifier": "SavingEur",
+        "init_value": 0,
+        "label": "SavingEur - versus a flat profile"
+      },
+      {
+        "type": "number",
+        "identifier": "Days",
+        "init_value": 0,
+        "label": "Days - measurement period"
+      },
+      {
+        "type": "number",
+        "identifier": "Heartbeat",
+        "init_value": 0,
+        "label": "Heartbeat - drives the watchdog"
+      },
+      {
+        "type": "string",
+        "identifier": "Status",
+        "init_value": "",
+        "label": "Status - readable state"
+      }
+    ],
+
+    "stores": [
+      { "type": "number", "identifier": "EnergyKwh", "init_value": 0 },
+      { "type": "number", "identifier": "CostEur", "init_value": 0 },
+      { "type": "number", "identifier": "FlatSum", "init_value": 0 },
+      { "type": "number", "identifier": "FlatCount", "init_value": 0 },
+      { "type": "number", "identifier": "Since", "init_value": 0 }
+    ],
+
+    "timers": [
+      { "identifier": "Tick" }
+    ],
+
+    "scripts": [
+      { "filename": "hsl3_20503_cost_meter.py" }
+    ]
+  }
+}

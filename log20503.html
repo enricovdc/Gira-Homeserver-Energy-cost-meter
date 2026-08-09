@@ -1,0 +1,283 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html>
+    <head>
+        <link rel="stylesheet" href="style.css">
+        <title>Logic - Energy and cost meter</title>
+        <style>
+            body { background: none; }
+        </style>
+        <meta http-equiv="Content-Type" content="text/html;charset=utf-8">
+    </head>
+    <body>
+        <div class="top-title">Energy and cost meter</div>
+        <div class="nav">
+            <a href="javascript:history.back()">Back</a> /
+            <a href="javascript:history.forward()">Forward</a> |
+            <a href="hlpsearch.html">Search</a> |
+            <a href="index.html">Help</a> /
+            <a href="logic.html">Logic</a> / Energy and cost meter
+        </div>
+
+        <div class="index">
+            <div class="index-title"><a id="doc_index_1_"></a>Contents</div>
+            <div class="t-line">
+                <div class="t-chapter"><a href="#auto_index_anchor_1_">1.</a></div>
+                <div class="t-text"><a href="#auto_index_anchor_1_">Description</a></div>
+            </div>
+            <div class="t-line">
+                <div class="t-chapter"><a href="#auto_index_anchor_2_">2.</a></div>
+                <div class="t-text"><a href="#auto_index_anchor_2_">Inputs</a></div>
+            </div>
+            <div class="t-line">
+                <div class="t-chapter"><a href="#auto_index_anchor_3_">3.</a></div>
+                <div class="t-text"><a href="#auto_index_anchor_3_">Outputs</a></div>
+            </div>
+            <div class="t-line">
+                <div class="t-chapter"><a href="#auto_index_anchor_4_">4.</a></div>
+                <div class="t-text"><a href="#auto_index_anchor_4_">Other</a></div>
+            </div>
+            <div class="t-line">
+                <div class="t-chapter"><a href="#auto_index_anchor_6_">5.</a></div>
+                <div class="t-text"><a href="#auto_index_anchor_6_">Reading the ratio</a></div>
+            </div>
+        </div>
+
+        <div class="content">
+
+            <div class="topic">
+                <h2 class="t-line">
+                    <a id="auto_index_anchor_1_"></a>
+                    <span class="t-chapter">1.</span>
+                    <span class="t-text">Description</span>
+                </h2>
+                <div class="descr">
+                    Integrates the power of one load against the price of the running
+                    block and publishes the numbers that answer whether price control
+                    actually works.
+                    <br><br>
+                    The number that matters is Ratio: what this load actually paid per
+                    kWh, divided by what it would have paid at a completely flat
+                    consumption profile over the same period. Below 1.00 means
+                    consumption moved to cheaper blocks. Ratio is insensitive to
+                    weather, season and volume, which is exactly what comparing monthly
+                    bills is not.
+                    <br><br>
+                    Energy is integrated on a fixed one minute tick rather than on every
+                    incoming telegram, so the result does not depend on how often the
+                    meter happens to report. The accumulators are retentive, so a
+                    restart does not lose a month of measurement.
+                    <br><br>
+                    Use one instance per load worth judging. Typical set: the heat pump
+                    on the 60 minute price, the house total on the 15 minute price, and
+                    one instance fed by total minus the sum of everything measured, to
+                    track down unidentified consumption.
+                </div>
+
+                <div class="alert-box ibox-warn">
+                    <div class="box-title">Important</div>
+                    <div class="box-text">
+                        <div class="descr">
+                            Take a baseline before any steering is enabled. Without it
+                            you cannot tell whether a ratio of 0.96 is the result of
+                            your control or simply a week with a favourable price
+                            spread. Unsteered consumption usually lands between 1.00
+                            and 1.02.
+                            <br><br>
+                            Judge each load on its own instance. A flat base load in the
+                            house total will drown the effect of a heat pump entirely.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert-box ibox-hint">
+                    <div class="box-title">Note</div>
+                    <div class="box-text">
+                        <div class="descr">
+                            Feed Price and FlatPrice from the same price module instance
+                            that steers this load. A heat pump steered on 60 minute
+                            blocks must be judged on the 60 minute price.
+                            <br><br>
+                            Negative power is export, not a purchase, and is excluded
+                            from both energy and cost. FlatPrice is sampled every tick
+                            regardless of consumption, so both sides of the ratio cover
+                            exactly the same window.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <h2 class="t-line">
+                <a id="auto_index_anchor_2_"></a>
+                <span class="t-chapter">2.</span>
+                <span class="t-text">Inputs</span>
+            </h2>
+            <div>
+                <table class="table-in">
+                    <tr>
+                        <th class="io-nr center">No.</th>
+                        <th class="io-name">Name</th>
+                        <th class="io-init center">Initialisation</th>
+                        <th class="io-descr">Description</th>
+                    </tr>
+                    <tr>
+                        <td class="io-nr input center">1</td>
+                        <td class="io-name">Power - instantaneous power in W</td>
+                        <td class="io-init center">0</td>
+                        <td class="io-descr"><div class="descr">Power of the metered load. Treated as the average over the tick. Readings beyond 100000 W are rejected as implausible and the previous value is kept.</div></td>
+                    </tr>
+                    <tr>
+                        <td class="io-nr input center">2</td>
+                        <td class="io-name">Price - all in price of this block</td>
+                        <td class="io-init center">0</td>
+                        <td class="io-descr"><div class="descr">PriceNow from the price module instance that steers this load.</div></td>
+                    </tr>
+                    <tr>
+                        <td class="io-nr input center">3</td>
+                        <td class="io-name">FlatPrice - AvgPrice as the reference</td>
+                        <td class="io-init center">0</td>
+                        <td class="io-descr"><div class="descr">AvgPrice from the same instance. Sampled every tick to build the flat reference.</div></td>
+                    </tr>
+                    <tr>
+                        <td class="io-nr input center">4</td>
+                        <td class="io-name">Reset - any change clears the totals</td>
+                        <td class="io-init center">0</td>
+                        <td class="io-descr"><div class="descr">Clears energy, cost and the reference and restarts the period. Drive it from a group address to close off a month.</div></td>
+                    </tr>
+                </table>
+            </div>
+
+            <h2 class="t-line">
+                <a id="auto_index_anchor_3_"></a>
+                <span class="t-chapter">3.</span>
+                <span class="t-text">Outputs</span>
+            </h2>
+            <div>
+                <table class="table-out">
+                    <tr>
+                        <th class="io-nr center">No.</th>
+                        <th class="io-name">Name</th>
+                        <th class="io-init center">Initialisation</th>
+                        <th class="o-sbc center">SBC</th>
+                        <th class="io-descr">Description</th>
+                    </tr>
+                    <tr>
+                        <td class="io-nr output center">1</td>
+                        <td class="io-name">EnergyKwh - energy since reset</td>
+                        <td class="io-init center">0</td>
+                        <td class="o-sbc center">sbc</td>
+                        <td class="io-descr"><div class="descr">Import only. Export is not counted.</div></td>
+                    </tr>
+                    <tr>
+                        <td class="io-nr output center">2</td>
+                        <td class="io-name">CostEur - cost since reset</td>
+                        <td class="io-init center">0</td>
+                        <td class="o-sbc center">sbc</td>
+                        <td class="io-descr"><div class="descr">Energy per tick multiplied by the price of that tick, accumulated.</div></td>
+                    </tr>
+                    <tr>
+                        <td class="io-nr output center">3</td>
+                        <td class="io-name">WeightedPrice - what this load actually paid per kWh</td>
+                        <td class="io-init center">0</td>
+                        <td class="o-sbc center">sbc</td>
+                        <td class="io-descr"><div class="descr">CostEur divided by EnergyKwh.</div></td>
+                    </tr>
+                    <tr>
+                        <td class="io-nr output center">4</td>
+                        <td class="io-name">FlatAvgPrice - reference at a flat profile</td>
+                        <td class="io-init center">0</td>
+                        <td class="o-sbc center">sbc</td>
+                        <td class="io-descr"><div class="descr">Time average of FlatPrice over the same period.</div></td>
+                    </tr>
+                    <tr>
+                        <td class="io-nr output center">5</td>
+                        <td class="io-name">Ratio - weighted divided by flat, below 1 is better</td>
+                        <td class="io-init center">0</td>
+                        <td class="o-sbc center">sbc</td>
+                        <td class="io-descr"><div class="descr">The verdict. 0.94 means six percent cheaper than a flat profile. Zero means not enough data yet.</div></td>
+                    </tr>
+                    <tr>
+                        <td class="io-nr output center">6</td>
+                        <td class="io-name">SavingEur - versus a flat profile</td>
+                        <td class="io-init center">0</td>
+                        <td class="o-sbc center">sbc</td>
+                        <td class="io-descr"><div class="descr">The ratio expressed in money. Negative means the load ran in the wrong blocks.</div></td>
+                    </tr>
+                    <tr>
+                        <td class="io-nr output center">7</td>
+                        <td class="io-name">Days - measurement period</td>
+                        <td class="io-init center">0</td>
+                        <td class="o-sbc center">sbc</td>
+                        <td class="io-descr"><div class="descr">Time since the last reset. Below about seven days a ratio is not yet meaningful.</div></td>
+                    </tr>
+                    <tr>
+                        <td class="io-nr output center">8</td>
+                        <td class="io-name">Heartbeat - drives the watchdog</td>
+                        <td class="io-init center">0</td>
+                        <td class="o-sbc center">sbc</td>
+                        <td class="io-descr"><div class="descr">Toggles on every tick.</div></td>
+                    </tr>
+                    <tr>
+                        <td class="io-nr output center">9</td>
+                        <td class="io-name">Status - readable state</td>
+                        <td class="io-init string center">&quot;&quot;</td>
+                        <td class="o-sbc center">sbc</td>
+                        <td class="io-descr"><div class="descr">Energy, ratio and period. Suitable for the visualisation.</div></td>
+                    </tr>
+                </table>
+                <div class="small">s = send, sbc = send on change</div>
+            </div>
+
+            <h2 class="t-line">
+                <a id="auto_index_anchor_4_"></a>
+                <span class="t-chapter">4.</span>
+                <span class="t-text">Other</span>
+            </h2>
+            <table class="table-logic-info">
+                <tr><th>Recalculation at start:</th><td>yes</td></tr>
+                <tr><th>Node is retentive:</th><td>yes</td></tr>
+                <tr><th>Internal designation:</th><td>20503</td></tr>
+                <tr><th>Category:</th><td>Custom modules - Energy - Energy and cost meter</td></tr>
+            </table>
+
+            <div class="topic">
+                <h2 class="t-line">
+                    <a id="auto_index_anchor_6_"></a>
+                    <span class="t-chapter">5.</span>
+                    <span class="t-text">Reading the ratio</span>
+                </h2>
+                <div class="xhtml">
+                    <table>
+                        <tr>
+                            <th>Ratio</th>
+                            <th>Meaning</th>
+                        </tr>
+                        <tr>
+                            <td>below 0.95</td>
+                            <td>Control is working well. Consumption clearly shifted into cheaper blocks.</td>
+                        </tr>
+                        <tr>
+                            <td>0.95 to 0.99</td>
+                            <td>Working, modestly. Normal for a heat pump with a small buffer.</td>
+                        </tr>
+                        <tr>
+                            <td>1.00 to 1.02</td>
+                            <td>No effect. Expected before any steering is enabled.</td>
+                        </tr>
+                        <tr>
+                            <td>above 1.02</td>
+                            <td>Consumption is concentrated in expensive blocks. Check whether the load is being blocked and simply catching up later.</td>
+                        </tr>
+                    </table>
+                    <div class="descr">
+                        A useful extra instance: feed Power with the house total minus
+                        the sum of everything else measured, using subtraction blocks.
+                        That instance tracks the consumption you have not identified
+                        yet, and watching it fall as you add meters is a far better
+                        guide than a list of separate measurements.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </body>
+</html>
