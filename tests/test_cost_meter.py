@@ -196,10 +196,46 @@ def test_zero_flat_price_gives_ratio_zero(make_harness):
 def test_implausible_power_reading_keeps_previous_value(make_harness):
     h = make_harness()
     h.send(Power=1000.0, Price=0.25, FlatPrice=0.25)
-    h.send(Power=250000.0)  # implausible, must be ignored
+    h.send(Power=25000000.0)  # implausible, must be ignored
     h.tick(6)
 
     assert h.out("EnergyKwh") == pytest.approx(6 * TICK_KWH_1000W)
+
+
+def test_large_connection_is_measured(make_harness):
+    h = make_harness()
+    h.send(Power=250000.0, Price=0.25, FlatPrice=0.25)
+    h.tick(60)
+    assert h.out("EnergyKwh") == pytest.approx(250.0)
+
+
+def test_nothing_is_counted_without_a_price(make_harness):
+    # 20501 sets all prices to 0 without valid data. Energy used then is not free.
+    h = make_harness()
+    h.send(Power=1000.0, Price=0.25, FlatPrice=0.25)
+    h.tick(60)
+    h.send(Price=0.0, FlatPrice=0.0)
+    h.tick(60)
+
+    assert h.out("EnergyKwh") == pytest.approx(1.0)
+    assert h.out("Ratio") == pytest.approx(1.0)
+    assert h.out("SavingEur") == pytest.approx(0.0)
+    assert h.out("Status").startswith(b"No price, not counting")
+
+    h.send(Price=0.25, FlatPrice=0.25)
+    h.tick(60)
+    assert h.out("EnergyKwh") == pytest.approx(2.0)
+    assert not h.out("Status").startswith(b"No price")
+
+
+def test_flat_load_scores_one_with_negative_prices(make_harness):
+    h = make_harness()
+    for price in (0.30, -0.05, 0.20, -0.01):
+        h.send(Power=1000.0, Price=price, FlatPrice=price)
+        h.tick(60)
+
+    assert h.out("FlatAvgPrice") == pytest.approx(0.11)
+    assert h.out("Ratio") == pytest.approx(1.0)
 
 
 def test_output_types_are_firmware_safe(make_harness):

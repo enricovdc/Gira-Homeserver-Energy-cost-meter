@@ -9,11 +9,12 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 HSL=20503_cost_meter.hsl
+GEN="${GIRA_HSL3_GEN:?set GIRA_HSL3_GEN to generator3.cpython-39.pyc from the Gira HSL3 SDK}"
 
 command -v uv >/dev/null 2>&1 || { echo "error: uv is required" >&2; exit 1; }
 uv python install 3.9
 
-uv run --python 3.9 --no-project python generator3.cpython-39.pyc -s config_20503.json -d
+uv run --python 3.9 --no-project python "$GEN" -s config_20503.json -d
 
 # Gate 1: field count of record 5000. The 19 content fields
 # (4 header + 4 input labels + 1 output count + 9 output labels + version)

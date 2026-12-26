@@ -4,7 +4,7 @@
     "context": "vandecraats.energy",
     "category": "Custom modules\\Energy\\Energy and cost meter",
     "name": "Energy and cost meter",
-    "version": "1.0",
+    "version": "1.1",
     "hsl_filename": "20503_cost_meter.hsl",
 
     "inputs": [
@@ -24,7 +24,7 @@
         "type": "number",
         "identifier": "FlatPrice",
         "init_value": 0,
-        "label": "FlatPrice - AvgPrice as the reference"
+        "label": "FlatPrice - PriceNow as the reference"
       },
       {
         "type": "number",

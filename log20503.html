@@ -100,7 +100,13 @@
                             Negative power is export, not a purchase, and is excluded
                             from both energy and cost. FlatPrice is sampled every tick
                             regardless of consumption, so both sides of the ratio cover
-                            exactly the same window.
+                            exactly the same window.<br><br>
+                            While Price and FlatPrice are both exactly 0, module 20501
+                            has no valid prices. Nothing is counted then, energy
+                            included, and Status says so. Negative prices do count.<br><br>
+                            The module cannot see that a meter has stopped: it keeps
+                            counting the last power it received. Multiply Power by the
+                            output of the watchdog on that meter.
                         </div>
                     </div>
                 </div>
@@ -123,7 +129,7 @@
                         <td class="io-nr input center">1</td>
                         <td class="io-name">Power - instantaneous power in W</td>
                         <td class="io-init center">0</td>
-                        <td class="io-descr"><div class="descr">Power of the metered load. Treated as the average over the tick. Readings beyond 100000 W are rejected as implausible and the previous value is kept.</div></td>
+                        <td class="io-descr"><div class="descr">Power of the metered load. Treated as the average over the tick. Readings beyond 10 MW are rejected as implausible and the previous value is kept.</div></td>
                     </tr>
                     <tr>
                         <td class="io-nr input center">2</td>
@@ -133,9 +139,9 @@
                     </tr>
                     <tr>
                         <td class="io-nr input center">3</td>
-                        <td class="io-name">FlatPrice - AvgPrice as the reference</td>
+                        <td class="io-name">FlatPrice - PriceNow as the reference</td>
                         <td class="io-init center">0</td>
-                        <td class="io-descr"><div class="descr">AvgPrice from the same instance. Sampled every tick to build the flat reference.</div></td>
+                        <td class="io-descr"><div class="descr">PriceNow from the same instance, the same signal as Price. Sampled every tick; its time average is what a flat load would have paid. Do not use AvgPrice: it looks 24 hours ahead and gives a flat load a ratio other than 1.00.</div></td>
                     </tr>
                     <tr>
                         <td class="io-nr input center">4</td>
